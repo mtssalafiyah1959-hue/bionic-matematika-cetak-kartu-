@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cetak Kartu - Sistem Pendaftaran</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+body { min-height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px; }
+.container { max-width: 1100px; margin: 0 auto; background: #fff; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); overflow: hidden; }
+.header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; padding: 25px; text-align: center; }
+.header h1 { font-size: 24px; margin-bottom: 5px; }
+.nav-bar { background: #f5f5f5; padding: 12px 20px; display: flex; justify-content: space-between; border-bottom: 2px solid #e0e0e0; }
+.btn-back { background: #fff; color: #667eea; border: 2px solid #667eea; padding: 8px 16px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 13px; }
+.content { padding: 30px; }
+.card-panel { display: grid; grid-template-columns: 1fr 1.3fr; gap: 20px; background: #f8f9ff; border-radius: 15px; padding: 20px; border: 2px solid #e0e7ff; margin-bottom: 20px; }
+.card-controls-left { display: flex; flex-direction: column; gap: 15px; }
+.control-group label { display: block; margin-bottom: 6px; color: #444; font-weight: 600; font-size: 13px; }
+.control-group select, .control-group input[type="file"] { width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; background: #fff; }
+.btn-upload-bg { background: #667eea; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; margin-top: 8px; width: 100%; }
+.card-preview-right { display: flex; align-items: center; justify-content: center; background: #fff; border-radius: 10px; padding: 15px; border: 2px solid #e0e0e0; min-height: 300px; }
+.card-preview-wrapper { position: relative; }
+.preview-label { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: #667eea; color: #fff; padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: bold; z-index: 10; }
+
+.id-card { width: 66mm; height: 98.3mm; position: relative; overflow: hidden; background-size: cover; background-position: center; background-color: transparent; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+.id-card-bg-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(180deg, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.05) 50%, rgba(0,0,0,0.3) 100%); z-index: 1; display: none; }
+.id-card.has-background .id-card-bg-overlay { display: block; }
+.card-label { position: absolute; left: 8.8mm; background: transparent; color: #1a1a1a; padding: 0; font-style: italic; font-size: 9pt; font-weight: bold; white-space: nowrap; z-index: 2; text-shadow: 0 0 3px rgba(255,255,255,0.7); }
+.card-label-nama { top: 33.8mm; } .card-label-sekolah { top: 44.3mm; } .card-label-alamat { top: 53.7mm; }
+.card-value { position: absolute; right: 5mm; background: transparent; color: #1a1a1a; padding: 0; font-style: italic; font-size: 9pt; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 24mm; z-index: 2; text-shadow: 0 0 3px rgba(255,255,255,0.7); text-align: right; }
+.card-value-nama { top: 38.5mm; } .card-value-sekolah { top: 47.8mm; } .card-value-alamat { top: 59.5mm; }
+.card-info-label { position: absolute; background: transparent; color: #1a1a1a; padding: 0; font-style: italic; font-size: 8pt; font-weight: bold; white-space: nowrap; z-index: 2; text-shadow: 0 0 3px rgba(255,255,255,0.7); }
+.card-info-label-cabang { left: 38.5mm; top: 65mm; } .card-info-label-kode { left: 40.7mm; top: 80mm; }
+.card-info-value { position: absolute; background: transparent; color: #1a1a1a; padding: 0; font-style: italic; font-size: 8pt; font-weight: bold; white-space: nowrap; max-width: 22mm; overflow: hidden; text-overflow: ellipsis; z-index: 2; text-shadow: 0 0 3px rgba(255,255,255,0.7); }
+.card-info-value-cabang { left: 42.9mm; top: 70.8mm; } .card-info-value-kode { left: 41.8mm; top: 86mm; }
+.card-qr-border { position: absolute; left: 4.4mm; top: 65mm; width: 28.6mm; height: 28mm; background: #ffffff; border-radius: 1mm; box-shadow: 0 2px 5px rgba(0,0,0,0.3); z-index: 2; }
+.card-qr-code { position: absolute; left: 6.05mm; top: 66.5mm; width: 24.3mm; height: 24.8mm; background: #ffffff; z-index: 3; display: flex; align-items: center; justify-content: center; padding: 1mm; }
+.card-qr-code img, .card-qr-code canvas { width: 100% !important; height: 100% !important; }
+
+.mass-download-section { background: #f8f9ff; border-radius: 15px; padding: 20px; border: 2px solid #e0e7ff; }
+.mass-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; }
+.mass-header h3 { color: #333; font-size: 18px; }
+.mass-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.btn-mass { color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-size: 13px; cursor: pointer; font-weight: 600; }
+.btn-mass-select { background: #9c27b0; }
+.btn-mass-download { background: #2196f3; }
+.btn-mass-download:disabled { opacity: 0.5; cursor: not-allowed; }
+.mass-count { background: #667eea; color: #fff; padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+.mass-list { max-height: 400px; overflow-y: auto; }
+.mass-item { background: #fff; border-radius: 10px; padding: 12px 15px; margin-bottom: 8px; display: grid; grid-template-columns: auto auto 1fr auto; gap: 12px; align-items: center; border-left: 4px solid #667eea; box-shadow: 0 2px 8px rgba(0,0,0,0.05); transition: all 0.2s; cursor: pointer; }
+.mass-item:hover { transform: translateX(3px); }
+.mass-item.checked { background: #e8f5e9; border-left-color: #4caf50; }
+.mass-item.active-preview { background: #fff9e6; border-left-color: #ffc107; box-shadow: 0 0 0 2px #ffc107; }
+.mass-item input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; accent-color: #4caf50; }
+.mass-item-number { background: #667eea; color: #fff; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; }
+.mass-item-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.mass-item-name { font-weight: 600; color: #333; font-size: 14px; }
+.mass-item-details { color: #666; font-size: 11px; display: flex; flex-wrap: wrap; gap: 8px; }
+.mass-item-code { background: #f0f4ff; color: #667eea; padding: 4px 10px; border-radius: 6px; font-family: 'Courier New', monospace; font-weight: bold; font-size: 12px; }
+.mass-empty { text-align: center; color: #999; padding: 30px; font-size: 14px; }
+.download-progress { background: #f0f4ff; border-radius: 10px; padding: 15px; margin-top: 15px; display: none; }
+.download-progress.show { display: block; }
+.progress-bar-container { background: #e0e0e0; border-radius: 10px; height: 20px; overflow: hidden; margin: 10px 0; }
+.progress-bar { background: linear-gradient(90deg, #4caf50, #81c784); height: 100%; width: 0%; transition: width 0.3s; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; font-weight: bold; }
+.progress-text { font-size: 13px; color: #333; text-align: center; }
+
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; z-index: 1000; }
+.modal-overlay.show { display: flex; }
+.modal-box { background: #fff; border-radius: 20px; padding: 40px; max-width: 500px; width: 90%; text-align: center; animation: popIn 0.4s; }
+@keyframes popIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.modal-icon { width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 45px; }
+.modal-icon.success { background: linear-gradient(135deg, #4caf50, #81c784); color: #fff; }
+.modal-title { font-size: 22px; font-weight: 700; color: #333; margin-bottom: 10px; }
+.modal-message { color: #666; font-size: 14px; margin-bottom: 20px; line-height: 1.5; }
+.btn-modal { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; border: none; padding: 12px 30px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; width: 100%; }
+
+@media print { @page { size: 66mm 98.3mm; margin: 0; } body * { visibility: hidden; } #printArea, #printArea * { visibility: visible; } #printArea { position: absolute; left: 0; top: 0; width: 66mm; height: 98.3mm; } .id-card { box-shadow: none; } }
+@media (max-width: 720px) { .card-panel { grid-template-columns: 1fr; } .mass-item { grid-template-columns: auto auto 1fr; } }
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="header"><h1>🎴 Panel Cetak Kartu</h1><p>Preview & download kartu peserta</p></div>
+    <div class="nav-bar"><a href="index.html" class="btn-back">← Kembali ke Dashboard</a></div>
+    <div class="content">
+        <div class="card-panel">
+            <div class="card-controls-left">
+                <div class="control-group"><label>🔤 Ubah Font</label>
+                    <select id="fontSelect" onchange="changeCardFont()">
+                        <option value="'Monotype Corsiva', cursive">Monotype Corsiva</option>
+                        <option value="Georgia, serif">Georgia</option>
+                        <option value="'Times New Roman', serif">Times New Roman</option>
+                        <option value="Arial, sans-serif">Arial</option>
+                        <option value="Verdana, sans-serif">Verdana</option>
+                        <option value="'Courier New', monospace">Courier New</option>
+                    </select>
+                </div>
+                <div class="control-group"><label>🖼️ Ganti Background</label>
+                    <input type="file" id="bgUpload" accept="image/*" onchange="uploadBackground(event)">
+                    <button type="button" class="btn-upload-bg" onclick="resetBackground()">🔄 Reset Background</button>
+                </div>
+            </div>
+            <div class="card-preview-right">
+                <div class="card-preview-wrapper">
+                    <span class="preview-label" id="previewLabel">👁️ Preview</span>
+                    <div class="id-card" id="idCard">
+                        <div class="id-card-bg-overlay"></div>
+                        <div class="card-label card-label-nama">Nama</div><div class="card-label card-label-sekolah">Sekolah</div><div class="card-label card-label-alamat">Alamat</div>
+                        <div class="card-value card-value-nama" id="cardNama">Nama Peserta</div><div class="card-value card-value-sekolah" id="cardSekolah">Asal Sekolah</div><div class="card-value card-value-alamat" id="cardAlamat">Alamat Peserta</div>
+                        <div class="card-info-label card-info-label-cabang">Cabang Lomba</div><div class="card-info-value card-info-value-cabang" id="cardCabang">Cabang Lomba</div>
+                        <div class="card-info-label card-info-label-kode">Kode Akses</div><div class="card-info-value card-info-value-kode" id="cardKode">Kode Akses</div>
+                        <div class="card-qr-border"></div><div class="card-qr-code" id="cardQrCode"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mass-download-section">
+            <div class="mass-header"><h3>📥 Download Kartu Individual (ZIP)</h3>
+                <div class="mass-actions"><span class="mass-count" id="massCount">0 dipilih</span>
+                    <button type="button" class="btn-mass btn-mass-select" onclick="toggleMassSelectAll()">☑️ Pilih Semua</button>
+                    <button type="button" class="btn-mass btn-mass-download" id="btnMassDownload" onclick="downloadMassCards()" disabled>⬇️ Download ZIP (0)</button>
+                </div>
+            </div>
+            <div class="mass-list" id="massList"><div class="mass-empty">Belum ada peserta terdaftar</div></div>
+            <div class="download-progress" id="downloadProgress"><div class="progress-text" id="progressText">Memproses...</div><div class="progress-bar-container"><div class="progress-bar" id="progressBar">0%</div></div></div>
+        </div>
+    </div>
+</div>
+
+<div id="printArea" style="display: none;"></div>
+<div class="modal-overlay" id="modalOverlay"><div class="modal-box"><div class="modal-icon success" id="modalIcon">✓</div><h2 class="modal-title" id="modalTitle">Berhasil!</h2><p class="modal-message" id="modalMessage"></p><button class="btn-modal" onclick="closeModal()">OK</button></div></div>
+
+<script>
+const firebaseConfig = { apiKey: "AIzaSyD4qQipnPLTiD7OUAjku6d4ePNLLczs7QY", authDomain: "bionic-matematika.firebaseapp.com", databaseURL: "https://bionic-matematika-default-rtdb.asia-southeast1.firebasedatabase.app", projectId: "bionic-matematika", storageBucket: "bionic-matematika.firebasestorage.app", messagingSenderId: "124511908982", appId: "1:124511908982:web:6f3a3d0de3d24865b21b57", measurementId: "G-722VW7CVWD" };
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+let registeredList = [];
+let massSelectedCodes = new Set();
+let activePreviewKode = null;
+let cardBackground = localStorage.getItem('cardBackground') || '';
+let cardFont = localStorage.getItem('cardFont') || "'Monotype Corsiva', cursive";
+
+db.ref('registeredUsers').on('value', (snap) => {
+    const data = snap.val() || {};
+    registeredList = Object.values(data);
+    renderMassList();
+    if (registeredList.length > 0 && !activePreviewKode) updateCardPreview(registeredList[0].kodeAkses);
+});
+
+function generateQR(text, container, width = 90, height = 90) {
+    container.innerHTML = '';
+    if (!text) return;
+    new QRCode(container, { text: text, width: width, height: height, colorDark: "#333333", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.H });
+}
+
+function updateCardPreview(kodeAkses) {
+    if (!kodeAkses && registeredList.length > 0) kodeAkses = registeredList[0].kodeAkses;
+    const participant = kodeAkses ? registeredList.find(p => p.kodeAkses === kodeAkses) : null;
+    const previewLabel = document.getElementById('previewLabel');
+    if (participant) {
+        document.getElementById('cardNama').textContent = participant.nama;
+        document.getElementById('cardSekolah').textContent = participant.sekolah;
+        document.getElementById('cardAlamat').textContent = participant.alamat;
+        document.getElementById('cardCabang').textContent = participant.cabangLomba;
+        document.getElementById('cardKode').textContent = participant.kodeAkses;
+        generateQR(participant.kodeAkses, document.getElementById('cardQrCode'), 90, 90);
+        if (previewLabel) previewLabel.textContent = `👁️ Preview: ${participant.nama}`;
+        activePreviewKode = kodeAkses;
+    } else {
+        document.getElementById('cardNama').textContent = 'Nama Peserta';
+        document.getElementById('cardSekolah').textContent = 'Asal Sekolah';
+        document.getElementById('cardAlamat').textContent = 'Alamat Peserta';
+        document.getElementById('cardCabang').textContent = 'Cabang Lomba';
+        document.getElementById('cardKode').textContent = 'Kode Akses';
+        document.getElementById('cardQrCode').innerHTML = '';
+        if (previewLabel) previewLabel.textContent = '👁️ Preview';
+        activePreviewKode = null;
+    }
+    const card = document.getElementById('idCard');
+    if (cardBackground) { card.style.backgroundImage = `url(${cardBackground})`; card.classList.add('has-background'); }
+    else { card.style.backgroundImage = ''; card.classList.remove('has-background'); }
+    card.style.fontFamily = cardFont;
+    document.querySelectorAll('.mass-item').forEach(el => { el.classList.toggle('active-preview', el.dataset.kode === kodeAkses); });
+}
+
+function changeCardFont() { cardFont = document.getElementById('fontSelect').value; localStorage.setItem('cardFont', cardFont); document.getElementById('idCard').style.fontFamily = cardFont; }
+function uploadBackground(event) { const file = event.target.files[0]; if (file) { const reader = new FileReader(); reader.onload = function(e) { cardBackground = e.target.result; localStorage.setItem('cardBackground', cardBackground); const card = document.getElementById('idCard'); card.style.backgroundImage = `url(${cardBackground})`; card.classList.add('has-background'); }; reader.readAsDataURL(file); } }
+function resetBackground() { cardBackground = ''; localStorage.removeItem('cardBackground'); const card = document.getElementById('idCard'); card.style.backgroundImage = ''; card.classList.remove('has-background'); document.getElementById('bgUpload').value = ''; }
+
+function renderMassList() {
+    const listDiv = document.getElementById('massList');
+    const countSpan = document.getElementById('massCount');
+    const btnDownload = document.getElementById('btnMassDownload');
+    countSpan.textContent = massSelectedCodes.size + ' dipilih';
+    btnDownload.textContent = `⬇️ Download ZIP (${massSelectedCodes.size})`;
+    btnDownload.disabled = massSelectedCodes.size === 0;
+    if (registeredList.length === 0) { listDiv.innerHTML = '<div class="mass-empty">Belum ada peserta terdaftar</div>'; return; }
+    listDiv.innerHTML = registeredList.map((item, index) => {
+        const isChecked = massSelectedCodes.has(item.kodeAkses) ? 'checked' : '';
+        const isCheckedClass = massSelectedCodes.has(item.kodeAkses) ? 'checked' : '';
+        const isActivePreview = activePreviewKode === item.kodeAkses ? 'active-preview' : '';
+        return `<div class="mass-item ${isCheckedClass} ${isActivePreview}" data-kode="${item.kodeAkses}" onclick="handleMassItemClick(event, '${item.kodeAkses}')">
+            <input type="checkbox" ${isChecked} onclick="toggleMassSelect(event, '${item.kodeAkses}')">
+            <div class="mass-item-number">${index + 1}</div>
+            <div class="mass-item-info"><div class="mass-item-name">${item.nama}</div><div class="mass-item-details"><span>🏫 ${item.sekolah}</span><span>🎯 ${item.cabangLomba}</span></div></div>
+            <div class="mass-item-code">${item.kodeAkses}</div>
+        </div>`;
+    }).join('');
+}
+function handleMassItemClick(event, kodeAkses) { if (event.target.type === 'checkbox') return; updateCardPreview(kodeAkses); }
+function toggleMassSelect(event, kodeAkses) { event.stopPropagation(); if (massSelectedCodes.has(kodeAkses)) massSelectedCodes.delete(kodeAkses); else massSelectedCodes.add(kodeAkses); renderMassList(); }
+function toggleMassSelectAll() { if (massSelectedCodes.size === registeredList.length) massSelectedCodes.clear(); else registeredList.forEach(p => massSelectedCodes.add(p.kodeAkses)); renderMassList(); }
+
+function fileTimestamp() { const d = new Date(); return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}_${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}${String(d.getSeconds()).padStart(2,'0')}`; }
+
+async function downloadMassCards() {
+    if (massSelectedCodes.size === 0) { showModal('warning', '⚠️ Tidak Ada Pilihan', 'Pilih minimal 1 peserta.', '-'); return; }
+    const btn = document.getElementById('btnMassDownload'); btn.disabled = true;
+    const progressDiv = document.getElementById('downloadProgress'); const progressBar = document.getElementById('progressBar'); const progressText = document.getElementById('progressText');
+    progressDiv.classList.add('show');
+    const selectedParticipants = registeredList.filter(p => massSelectedCodes.has(p.kodeAkses));
+    const total = selectedParticipants.length; let completed = 0;
+    const savedPreviewKode = activePreviewKode;
+    const zip = new JSZip(); const folder = zip.folder("Kartu_Peserta");
+    for (let i = 0; i < selectedParticipants.length; i++) {
+        const participant = selectedParticipants[i];
+        updateCardPreview(participant.kodeAkses);
+        await new Promise(resolve => setTimeout(resolve, 250));
+        try {
+            const cardEl = document.getElementById('idCard');
+            const cardCanvas = await html2canvas(cardEl, { scale: 4, backgroundColor: null, useCORS: true, logging: false });
+            const blob = await new Promise(resolve => cardCanvas.toBlob(resolve, 'image/png'));
+            const safeName = participant.nama.replace(/[^a-zA-Z0-9\s]/g, '').replace(/\s+/g, '_');
+            folder.file(`${String(i + 1).padStart(3, '0')}_${safeName}_${participant.kodeAkses}.png`, blob);
+        } catch (err) { console.error(err); }
+        completed++; const percent = Math.round((completed / total) * 100); progressBar.style.width = percent + '%'; progressBar.textContent = percent + '%'; progressText.textContent = `Memproses ${participant.nama} (${completed}/${total})`;
+    }
+    progressText.textContent = '📦 Membuat ZIP...';
+    const zipBlob = await zip.generateAsync({ type: 'blob' });
+    saveAs(zipBlob, `Kartu_Peserta_${total}orang_${fileTimestamp()}.zip`);
+    updateCardPreview(savedPreviewKode);
+    progressText.textContent = `✅ Selesai! ${total} kartu dalam ZIP.`; progressBar.style.width = '100%'; progressBar.textContent = '100%';
+    setTimeout(() => { progressDiv.classList.remove('show'); progressBar.style.width = '0%'; }, 3000);
+    btn.disabled = false; btn.textContent = `⬇️ Download ZIP (${massSelectedCodes.size})`;
+    showModal('success', '⬇️ Download Selesai!', `${total} kartu berhasil didownload dalam ZIP.`, '-');
+}
+
+function showModal(type, title, message) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalMessage').innerHTML = message;
+    const icon = document.getElementById('modalIcon');
+    icon.className = 'modal-icon ' + type;
+    if (type === 'success') icon.textContent = '✓';
+    else if (type === 'warning') icon.textContent = '⚠';
+    document.getElementById('modalOverlay').classList.add('show');
+}
+function closeModal() { document.getElementById('modalOverlay').classList.remove('show'); }
+
+if (cardBackground) { document.getElementById('idCard').style.backgroundImage = `url(${cardBackground})`; document.getElementById('idCard').classList.add('has-background'); }
+document.getElementById('fontSelect').value = cardFont;
+</script>
+</body>
+</html>
