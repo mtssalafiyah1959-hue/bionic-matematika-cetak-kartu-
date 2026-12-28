@@ -23,15 +23,36 @@
         .control-group select, .control-group input { width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px; }
         .btn-action { width: 100%; padding: 10px; border: none; border-radius: 8px; color: #fff; font-weight: 600; cursor: pointer; margin-top: 10px; transition: all 0.2s; }
         .btn-action:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
-        .btn-bg { background: #667eea; } .btn-reset { background: #9e9e9e; } .btn-print { background: #4caf50; }
+        .btn-reset { background: #9e9e9e; } 
+        .btn-print { background: #4caf50; }
+        .btn-qr { background: #ff9800; }
         
-        .preview-area { display: flex; align-items: center; justify-content: center; background: #f0f0f0; border-radius: 15px; padding: 20px; }
+        /* ====== PREVIEW AREA ====== */
+        .preview-area { 
+            display: flex; align-items: center; justify-content: center; 
+            background: #f0f0f0; border-radius: 15px; padding: 20px; 
+            min-height: 550px;
+        }
+        .preview-container {
+            width: 312px;
+            height: 496px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+            border-radius: 4px;
+        }
         
-        /* ====== KARTU PESERTA ====== */
+        /* ====== KARTU PESERTA - UKURAN BARU ====== */
         .id-card { 
-            width: 66mm; height: 98.3mm; position: relative; overflow: hidden; 
-            background-size: cover; background-position: center; background-color: #fff; 
-            box-shadow: 0 4px 20px rgba(0,0,0,0.3); 
+            width: 779.53px; 
+            height: 1240.16px; 
+            position: relative; 
+            overflow: hidden; 
+            background-size: cover; 
+            background-position: center; 
+            background-color: #fff; 
+            transform: scale(0.4);
+            transform-origin: top left;
         }
         .id-card.has-bg .overlay { 
             position: absolute; inset: 0; 
@@ -40,66 +61,77 @@
         
         /* Label di kiri (Nama, Sekolah, Alamat) */
         .card-label { 
-            position: absolute; left: 8.8mm; color: #1a1a1a; 
-            font-style: italic; font-size: 9pt; font-weight: bold; 
+            position: absolute; left: 104px; color: #1a1a1a; 
+            font-style: italic; font-size: 29px; font-weight: bold; 
             white-space: nowrap; 
-            text-shadow: 0 0 3px rgba(255,255,255,0.7); 
+            text-shadow: 0 0 8px rgba(255,255,255,0.7); 
         }
-        .card-label-nama { top: 33.8mm; } 
-        .card-label-sekolah { top: 44.3mm; } 
-        .card-label-alamat { top: 53.7mm; }
+        .card-label-nama { top: 426px; } 
+        .card-label-sekolah { top: 559px; } 
+        .card-label-alamat { top: 677px; }
         
-        /* Value di kanan (Nama, Sekolah, Alamat) - DIPERBAIKI */
+        /* Value (Nama, Sekolah, Alamat) */
         .card-value { 
-            position: absolute; right: 5mm; color: #1a1a1a; 
-            font-style: italic; font-size: 9pt; font-weight: bold; 
-            /* PERBAIKAN: max-width diperbesar agar nama lebih panjang */
-            max-width: 35mm; 
+            position: absolute; color: #1a1a1a; 
+            font-style: italic; font-size: 29px; font-weight: bold; 
             white-space: nowrap; 
             overflow: hidden; 
             text-overflow: ellipsis; 
-            text-align: right; 
-            text-shadow: 0 0 3px rgba(255,255,255,0.7); 
+            text-shadow: 0 0 8px rgba(255,255,255,0.7); 
             line-height: 1.2;
         }
-        .card-value-nama { top: 38.5mm; } 
-        .card-value-sekolah { top: 47.8mm; } 
-        .card-value-alamat { top: 59.5mm; }
+        .card-value-nama { 
+            top: 486px; 
+            left: 236px;
+            right: 59px;
+            text-align: left;
+        }
+        .card-value-sekolah { 
+            top: 603px; 
+            right: 59px; 
+            max-width: 440px; 
+            text-align: right; 
+        } 
+        .card-value-alamat { 
+            top: 750px; 
+            right: 59px; 
+            max-width: 440px; 
+            text-align: right; 
+        }
         
-        /* Info tambahan (Cabang Lomba, Kode) - DIPERBAIKI juga */
+        /* Info tambahan (Cabang Lomba, Kode) */
         .card-info { 
             position: absolute; color: #1a1a1a; 
-            font-style: italic; font-size: 8pt; font-weight: bold; 
+            font-style: italic; font-size: 26px; font-weight: bold; 
             white-space: nowrap; 
-            text-shadow: 0 0 3px rgba(255,255,255,0.7); 
+            text-shadow: 0 0 8px rgba(255,255,255,0.7); 
         }
-        .card-info-cabang { left: 38.5mm; top: 65mm; } 
-        .card-info-kode { left: 40.7mm; top: 80mm; }
+        .card-info-cabang { left: 455px; top: 819px; } 
+        .card-info-kode { left: 481px; top: 1008px; }
         
         .card-info-value { 
             position: absolute; color: #1a1a1a; 
-            font-style: italic; font-size: 8pt; font-weight: bold; 
-            /* PERBAIKAN: max-width diperbesar */
-            max-width: 22mm; 
+            font-style: italic; font-size: 26px; font-weight: bold; 
+            max-width: 280px; 
             white-space: nowrap; 
             overflow: hidden; 
             text-overflow: ellipsis; 
-            text-shadow: 0 0 3px rgba(255,255,255,0.7); 
+            text-shadow: 0 0 8px rgba(255,255,255,0.7); 
         }
-        .card-info-val-cabang { left: 42.9mm; top: 70.8mm; } 
-        .card-info-val-kode { left: 41.8mm; top: 86mm; }
+        .card-info-val-cabang { left: 507px; top: 892px; } 
+        .card-info-val-kode { left: 494px; top: 1084px; }
         
         /* QR Code */
         .card-qr { 
-            position: absolute; left: 4.4mm; top: 65mm; 
-            width: 28.6mm; height: 28mm; background: #fff; 
-            border-radius: 1mm; box-shadow: 0 2px 5px rgba(0,0,0,0.3); 
-            padding: 1.5mm; 
+            position: absolute; left: 52px; top: 819px; 
+            width: 338px; height: 352px; background: #fff; 
+            border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); 
+            padding: 18px; 
         }
         .card-qr img, .card-qr canvas { width: 100% !important; height: 100% !important; }
 
         /* ====== BAGIAN MASS DOWNLOAD ====== */
-        .mass-section { background: #f8f9ff; border-radius: 15px; padding: 20px; border: 2px solid #e0e7ff; }
+        .mass-section { background: #f8f9ff; border-radius: 15px; padding: 20px; border: 2px solid #e0e7ff; margin-bottom: 20px; }
         .mass-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; }
         .mass-header h3 { font-size: 18px; color: #333; }
         .mass-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -111,6 +143,7 @@
         .mass-name { font-weight: 600; font-size: 14px; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .mass-school { font-size: 12px; color: #666; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .mass-code { font-family: monospace; color: #667eea; font-weight: bold; font-size: 12px; background: #f0f4ff; padding: 3px 10px; border-radius: 6px; flex-shrink: 0; }
+        
         .progress-bar { background: #e0e0e0; border-radius: 10px; height: 22px; overflow: hidden; margin-top: 15px; display: none; }
         .progress-fill { background: linear-gradient(90deg, #4caf50, #81c784); height: 100%; width: 0%; transition: width 0.3s; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; font-weight: bold; }
         .progress-text { font-size: 13px; color: #333; text-align: center; margin-top: 8px; display: none; }
@@ -120,7 +153,8 @@
         .btn-mass:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
         .btn-mass:disabled { opacity: 0.5; cursor: not-allowed; }
         .btn-select-all { background: #9c27b0; }
-        .btn-download { background: #2196f3; }
+        .btn-download-card { background: #2196f3; }
+        .btn-download-qr { background: #ff9800; }
 
         .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px); background: #333; color: #fff; padding: 12px 24px; border-radius: 30px; font-size: 14px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,0.3); z-index: 9999; transition: transform 0.3s ease-out; opacity: 0; }
         .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
@@ -131,14 +165,16 @@
         @media print {
             body * { visibility: hidden; }
             #printArea, #printArea * { visibility: visible; }
-            #printArea { position: absolute; left: 0; top: 0; width: 66mm; height: 98.3mm; }
-            .id-card { box-shadow: none; }
+            #printArea { position: absolute; left: 0; top: 0; }
+            .id-card { box-shadow: none; transform: none; }
         }
         @media (max-width: 768px) { 
             .card-panel { grid-template-columns: 1fr; } 
             .mass-header { flex-direction: column; align-items: stretch; }
             .mass-actions { justify-content: stretch; }
             .btn-mass { flex: 1; }
+            .preview-container { width: 280px; height: 445px; }
+            .id-card { transform: scale(0.36); }
         }
     </style>
 </head>
@@ -146,7 +182,7 @@
     <div class="main-container">
         <div class="header">
             <h1>🎴 Cetak Kartu Peserta</h1>
-            <p>Preview, sesuaikan, dan download kartu sebagai PNG</p>
+            <p>Ukuran kartu: 779.53 × 1240.16 px</p>
         </div>
         <div class="content">
             <div class="card-panel">
@@ -176,37 +212,42 @@
                         <input type="file" id="bgUpload" accept="image/*" onchange="uploadBg(event)">
                         <button class="btn-action btn-reset" onclick="resetBg()">🔄 Reset Background</button>
                     </div>
-                    <button class="btn-action btn-print" onclick="printCurrent()">🖨️ Cetak Kartu Ini (Browser)</button>
+                    <button class="btn-action btn-print" onclick="printCurrent()">🖨️ Cetak Kartu (Browser)</button>
                 </div>
                 <div class="preview-area">
-                    <div class="id-card" id="idCard">
-                        <div class="overlay"></div>
-                        <div class="card-label card-label-nama">Nama</div>
-                        <div class="card-label card-label-sekolah">Sekolah</div>
-                        <div class="card-label card-label-alamat">Alamat</div>
-                        <div class="card-value card-value-nama" id="cNama">Nama Peserta</div>
-                        <div class="card-value card-value-sekolah" id="cSekolah">Asal Sekolah</div>
-                        <div class="card-value card-value-alamat" id="cAlamat">Alamat Peserta</div>
-                        <div class="card-info card-info-cabang">Cabang Lomba</div>
-                        <div class="card-info-value card-info-val-cabang" id="cCabang">Cabang</div>
-                        <div class="card-info card-info-kode">Kode Akses</div>
-                        <div class="card-info-value card-info-val-kode" id="cKode">KODE-001</div>
-                        <div class="card-qr" id="cQr"></div>
+                    <div class="preview-container">
+                        <div class="id-card" id="idCard">
+                            <div class="overlay"></div>
+                            <div class="card-label card-label-nama">Nama</div>
+                            <div class="card-label card-label-sekolah">Sekolah</div>
+                            <div class="card-label card-label-alamat">Alamat</div>
+                            <div class="card-value card-value-nama" id="cNama">Nama Peserta</div>
+                            <div class="card-value card-value-sekolah" id="cSekolah">Asal Sekolah</div>
+                            <div class="card-value card-value-alamat" id="cAlamat">Alamat Peserta</div>
+                            <div class="card-info card-info-cabang">Cabang Lomba</div>
+                            <div class="card-info-value card-info-val-cabang" id="cCabang">Cabang</div>
+                            <div class="card-info card-info-kode">Kode Akses</div>
+                            <div class="card-info-value card-info-val-kode" id="cKode">KODE-001</div>
+                            <div class="card-qr" id="cQr"></div>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <div class="mass-section">
                 <div class="mass-header">
-                    <h3>📥 Download Kartu PNG</h3>
+                    <h3>📥 Download Massal</h3>
                     <div class="mass-actions">
                         <span class="selected-count" id="selectedCount">0 dipilih</span>
                         <button class="btn-mass btn-select-all" onclick="toggleSelectAll()">☑️ Pilih Semua</button>
-                        <button class="btn-mass btn-download" id="btnDownload" onclick="downloadMass()" disabled>⬇️ Download PNG</button>
                     </div>
                 </div>
                 <div class="mass-list" id="massList">
                     <div style="text-align:center; color:#999; padding:20px;">Memuat data peserta...</div>
+                </div>
+                <div style="display:flex; gap:10px; margin-top:15px; flex-wrap:wrap;">
+                    <button class="btn-mass btn-download-card" id="btnDownloadCard" onclick="downloadMassCards()" disabled style="flex:1;">⬇️ Download Kartu PNG</button>
+                    <button class="btn-mass btn-download-qr" id="btnDownloadQR" onclick="downloadMassQR()" disabled style="flex:1;">📱 Download QR Code</button>
                 </div>
                 <div class="progress-text" id="progressText"></div>
                 <div class="progress-bar" id="progressBar"><div class="progress-fill" id="progressFill">0%</div></div>
@@ -263,7 +304,13 @@
             
             const qrContainer = document.getElementById('cQr');
             qrContainer.innerHTML = '';
-            new QRCode(qrContainer, { text: p.kodeAkses, width: 90, height: 90, colorDark: "#000000", colorLight: "#ffffff" });
+            new QRCode(qrContainer, { 
+                text: p.kodeAkses, 
+                width: 300, 
+                height: 300, 
+                colorDark: "#000000", 
+                colorLight: "#ffffff" 
+            });
             
             updateCardStyle();
             document.querySelectorAll('.mass-item').forEach(el => {
@@ -307,7 +354,8 @@
         function renderMassList() {
             const list = document.getElementById('massList');
             document.getElementById('selectedCount').textContent = `${selected.size} dipilih`;
-            document.getElementById('btnDownload').disabled = selected.size === 0;
+            document.getElementById('btnDownloadCard').disabled = selected.size === 0;
+            document.getElementById('btnDownloadQR').disabled = selected.size === 0;
             
             if (participants.length === 0) {
                 list.innerHTML = '<div style="text-align:center; color:#999; padding:20px;">Belum ada peserta</div>';
@@ -359,7 +407,8 @@
             return new Promise(resolve => setTimeout(resolve, ms));
         }
 
-        async function downloadMass() {
+        // ====== DOWNLOAD KARTU MASSAL ======
+        async function downloadMassCards() {
             if (selected.size === 0) {
                 showToast('⚠️ Pilih minimal 1 peserta', 'error');
                 return;
@@ -370,7 +419,7 @@
             }
 
             isDownloading = true;
-            const btn = document.getElementById('btnDownload');
+            const btn = document.getElementById('btnDownloadCard');
             const progressBar = document.getElementById('progressBar');
             const progressFill = document.getElementById('progressFill');
             const progressText = document.getElementById('progressText');
@@ -390,18 +439,28 @@
             for (let i = 0; i < total; i++) {
                 const p = toDownload[i];
                 updatePreview(p.kodeAkses);
-                progressText.textContent = `Memproses: ${p.nama} (${i + 1}/${total})`;
+                progressText.textContent = `Memproses kartu: ${p.nama} (${i + 1}/${total})`;
                 
-                await sleep(350);
+                await sleep(400);
                 
                 try {
-                    const canvas = await html2canvas(document.getElementById('idCard'), { 
-                        scale: 4, 
+                    const card = document.getElementById('idCard');
+                    // Simpan transform sementara
+                    const originalTransform = card.style.transform;
+                    card.style.transform = 'none';
+                    
+                    const canvas = await html2canvas(card, { 
+                        width: 779.53,
+                        height: 1240.16,
+                        scale: 1,
                         backgroundColor: null, 
                         useCORS: true,
                         logging: false,
                         allowTaint: true
                     });
+                    
+                    // Kembalikan transform
+                    card.style.transform = originalTransform;
                     
                     const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
                     
@@ -435,21 +494,119 @@
             }, 4000);
             
             btn.disabled = false;
-            btn.textContent = '⬇️ Download PNG';
+            btn.textContent = '⬇️ Download Kartu PNG';
             isDownloading = false;
             
-            if (successCount > 0) {
-                showToast(`✅ ${successCount} kartu PNG berhasil didownload`, 'success');
+            if (successCount > 0) showToast(`✅ ${successCount} kartu PNG berhasil didownload`, 'success');
+            if (failCount > 0) showToast(`⚠️ ${failCount} kartu gagal didownload`, 'error');
+        }
+
+        // ====== DOWNLOAD QR CODE MASSAL (FITUR BARU) ======
+        async function downloadMassQR() {
+            if (selected.size === 0) {
+                showToast('⚠️ Pilih minimal 1 peserta', 'error');
+                return;
             }
-            if (failCount > 0) {
-                showToast(`⚠️ ${failCount} kartu gagal didownload`, 'error');
+            if (isDownloading) {
+                showToast('⚠️ Sedang mendownload, tunggu hingga selesai', 'info');
+                return;
             }
+
+            isDownloading = true;
+            const btn = document.getElementById('btnDownloadQR');
+            const progressBar = document.getElementById('progressBar');
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+            
+            btn.disabled = true;
+            btn.textContent = '⏳ Mendownload QR...';
+            progressBar.style.display = 'block';
+            progressText.style.display = 'block';
+            progressText.textContent = 'Menyiapkan download QR...';
+            
+            const toDownload = participants.filter(p => selected.has(p.kodeAkses));
+            const total = toDownload.length;
+            let successCount = 0;
+            let failCount = 0;
+
+            for (let i = 0; i < total; i++) {
+                const p = toDownload[i];
+                progressText.textContent = `Generate QR: ${p.nama} (${i + 1}/${total})`;
+                
+                try {
+                    // Buat container QR sementara di luar layar
+                    const qrDiv = document.createElement('div');
+                    qrDiv.style.cssText = 'position: fixed; top: -9999px; left: -9999px; background: #ffffff; padding: 60px; border-radius: 20px;';
+                    document.body.appendChild(qrDiv);
+
+                    // Generate QR dengan ukuran besar (500x500)
+                    new QRCode(qrDiv, {
+                        text: p.kodeAkses,
+                        width: 500,
+                        height: 500,
+                        colorDark: "#000000",
+                        colorLight: "#ffffff",
+                        correctLevel: QRCode.CorrectLevel.H
+                    });
+
+                    await sleep(300);
+
+                    // Render ke canvas
+                    const canvas = await html2canvas(qrDiv, {
+                        scale: 2,
+                        backgroundColor: '#ffffff',
+                        useCORS: true,
+                        logging: false
+                    });
+
+                    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+                    const safeName = p.nama.replace(/[^a-zA-Z0-9\s]/g, '').replace(/\s+/g, '_');
+                    const fileName = `QR_${String(i + 1).padStart(3, '0')}_${safeName}_${p.kodeAkses}.png`;
+
+                    downloadSinglePNG(blob, fileName);
+                    
+                    // Hapus container sementara
+                    document.body.removeChild(qrDiv);
+                    
+                    successCount++;
+                    await sleep(500);
+                    
+                } catch(e) {
+                    console.error('Error generating QR for', p.kodeAkses, e);
+                    failCount++;
+                }
+                
+                const pct = Math.round(((i + 1) / total) * 100);
+                progressFill.style.width = pct + '%';
+                progressFill.textContent = pct + '%';
+            }
+
+            progressText.textContent = `✅ Selesai! ${successCount} QR Code berhasil didownload${failCount > 0 ? `, ${failCount} gagal` : ''}.`;
+            progressFill.style.width = '100%';
+            progressFill.textContent = '100%';
+            
+            setTimeout(() => {
+                progressBar.style.display = 'none';
+                progressText.style.display = 'none';
+                progressFill.style.width = '0%';
+            }, 4000);
+            
+            btn.disabled = false;
+            btn.textContent = '📱 Download QR Code';
+            isDownloading = false;
+            
+            if (successCount > 0) showToast(`✅ ${successCount} QR Code berhasil didownload`, 'success');
+            if (failCount > 0) showToast(`⚠️ ${failCount} QR gagal didownload`, 'error');
         }
 
         function printCurrent() {
             if (!activePreviewKode) return;
             const printArea = document.getElementById('printArea');
-            printArea.innerHTML = document.getElementById('idCard').outerHTML;
+            const card = document.getElementById('idCard');
+            const clone = card.cloneNode(true);
+            clone.style.transform = 'none';
+            printArea.innerHTML = '';
+            printArea.appendChild(clone);
             printArea.style.display = 'block';
             window.print();
             setTimeout(() => { printArea.style.display = 'none'; printArea.innerHTML = ''; }, 500);
